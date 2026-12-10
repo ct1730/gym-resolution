@@ -1,0 +1,2 @@
+2026-12-10 18:18:22 rc=0 {"ok":true,"sent":1,"results":[{"endpoint":"https://fcm.googleapis.com/fcm/send/d2k3","status":201}]}
+2026-12-10 18:21:25 rc=0 {"ok":true,"sent":1,"results":[{"endpoint":"https://fcm.googleapis.com/fcm/send/d2k3","status":201}]}

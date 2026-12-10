@@ -11,6 +11,8 @@ stdout delivers nothing. So we print nothing when there is nothing to say
 """
 import json
 import os
+import shutil
+import subprocess
 import sys
 import time
 import urllib.request
@@ -20,6 +22,32 @@ TOPIC = "gymres-txms7r7vromw2r2qg84v"
 URL = f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all"
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE = os.path.join(HERE, "gym_state.json")
+
+# Phone push is sent by a small Node helper that owns the VAPID keys.
+# Missing Node or a missing helper must never stop the Telegram copy.
+PUSH_DIR = os.environ.get("GYM_PUSH_DIR", r"C:\Hermes_Workspace\gym-push")
+PUSH_JS = os.path.join(PUSH_DIR, "push.js")
+PUSH_LOG = os.path.join(HERE, "push_log.txt")
+
+
+def push(text):
+    """Fire the same text at the phone over Web Push. Never raises, never prints."""
+    stamp = f"{datetime.now():%Y-%m-%d %H:%M:%S}"
+    try:
+        if not os.path.isfile(PUSH_JS):
+            return "no-helper"
+        node = shutil.which("node") or r"C:\Program Files\nodejs\node.exe"
+        r = subprocess.run([node, PUSH_JS, text], capture_output=True, timeout=60)
+        out = (r.stdout or b"").decode("utf-8", "replace").strip()[:400]
+        line = f"{stamp} rc={r.returncode} {out}\n"
+    except Exception as exc:  # noqa: BLE001 - a push failure is never fatal
+        line = f"{stamp} ERROR {exc!r}\n"
+    try:
+        with open(PUSH_LOG, "a", encoding="utf-8") as fh:
+            fh.write(line)
+    except Exception:
+        pass
+    return line.strip()
 
 TARGET = 3
 START = date(2026, 12, 7)     # first tracked Monday
@@ -225,6 +253,7 @@ def main():
     if n >= TARGET:
         st["announced"] = wm.isoformat()
     save_state(st)
+    push(msg)
     emit(msg)
     return 0
 

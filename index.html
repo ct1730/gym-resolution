@@ -327,8 +327,15 @@
       return Array.isArray(v) ? v.filter(function(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s); }) : [];
     }catch(e){ return []; }
   }
+  var OWNER_KEY = KEY + '-owner';
+  function isOwner(){
+    try{ return localStorage.getItem(OWNER_KEY) === '1'; }catch(e){ return false; }
+  }
   function save(dates){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify(dates)); }catch(e){}
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify(dates));
+      localStorage.setItem(OWNER_KEY, '1');   // this device holds the real log now
+    }catch(e){}
     sync(dates);
   }
 
@@ -349,6 +356,8 @@
       syncTimer = null;
       var payload = (syncPending || []).slice().sort();
       syncPending = null;
+      // Somebody opening the plain link on a fresh device must not wipe the log.
+      if (!payload.length && !isOwner()) return;
       _post(payload);
     }, 800);
   }
