@@ -19,7 +19,7 @@ from datetime import date, datetime, timedelta
 TOPIC = "gymres-txms7r7vromw2r2qg84v"
 URL = f"https://ntfy.sh/{TOPIC}/json?poll=1&since=all"
 HERE = os.path.dirname(os.path.abspath(__file__))
-STATE = os.path.join(HERE, "state.json")
+STATE = os.path.join(HERE, "gym_state.json")
 
 TARGET = 3
 START = date(2026, 12, 7)     # first tracked Monday
@@ -182,6 +182,17 @@ def build(st, stale, today):
     return head + "\n".join(lines)
 
 
+def emit(text):
+    """Write UTF-8 with plain LF endings (Windows text mode would add CRs)."""
+    data = text.encode("utf-8") + b"\n"
+    buf = getattr(sys.stdout, "buffer", None)
+    if buf is not None:
+        buf.write(data)
+        buf.flush()
+    else:
+        sys.stdout.write(text + "\n")
+
+
 def main():
     today = date.today()
     st = load_state()
@@ -214,7 +225,7 @@ def main():
     if n >= TARGET:
         st["announced"] = wm.isoformat()
     save_state(st)
-    print(msg)
+    emit(msg)
     return 0
 
 

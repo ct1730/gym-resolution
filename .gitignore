@@ -3,3 +3,4 @@ preview_*.png
 .DS_Store
 state.json
 __pycache__/
+gym_state.json
