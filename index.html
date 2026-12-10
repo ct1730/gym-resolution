@@ -100,6 +100,22 @@
   }
   .ghost:hover{border-color:#33454a}
 
+  /* phone notifications */
+  .notif{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:12px 14px;margin-top:10px;display:flex;gap:10px;align-items:center;
+    justify-content:space-between;
+  }
+  .notif .txt{font-size:11.5px;color:var(--dim);line-height:1.45;min-width:0}
+  .notif .txt b{display:block;color:var(--ink);font-size:13px;font-weight:800;margin-bottom:2px}
+  .notif button{
+    background:rgba(200,247,81,.12);border:1px solid rgba(200,247,81,.42);color:#d8f57e;
+    font-weight:800;font-size:12px;padding:9px 13px;border-radius:11px;white-space:nowrap;
+    flex:0 0 auto;
+  }
+  .notif button[disabled]{opacity:.5}
+  .notif.on{border-color:rgba(87,224,160,.35);background:rgba(87,224,160,.07)}
+
   /* stats */
   .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
   .stat{
@@ -230,6 +246,14 @@
       <button class="ghost" id="shareBtn">🔗 Share progress</button>
       <button class="ghost" id="undoBtn">↩ Undo last</button>
     </div>
+  </div>
+
+  <div class="notif" id="notifCard" hidden>
+    <div class="txt">
+      <b id="notifTitle">Nudge this phone</b>
+      <span id="notifSub">One short reminder at 6pm when you're behind. Silent when you're on track.</span>
+    </div>
+    <button id="notifBtn" type="button">Turn on</button>
   </div>
 
   <div class="stats">
@@ -586,6 +610,76 @@
     dates = []; save(dates); render();
     toast('All cleared');
   });
+
+  // ---- phone notifications (Web Push; needs one tap to allow) ------
+  // The page only registers a service worker and hands its subscription to the
+  // relay. The PC does the deciding and the sending; the page never pushes itself.
+  var VAPID_PUBLIC = 'BL0B_vCqdE5Fs7TeuWRGlPj_JhkXSDnXy0WYNygi0Uj5DtXolQ6-7lfs-VZ_Czc0gwmG0SQOhwzeoUMOOwCn1nw';
+  var SUB_TOPIC = 'gymres-subs-henjxqqlie8k93wpy8xg';
+
+  function b64ToU8(s){
+    var pad = '='.repeat((4 - s.length % 4) % 4);
+    s = (s + pad).replace(/-/g,'+').replace(/_/g,'/');
+    var raw = atob(s), out = new Uint8Array(raw.length);
+    for (var i = 0; i < raw.length; i++) out[i] = raw.charCodeAt(i);
+    return out;
+  }
+
+  (function initNotif(){
+    if (VIEW_ONLY) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) return;
+    var card = document.getElementById('notifCard');
+    var btn = document.getElementById('notifBtn');
+    var titleE = document.getElementById('notifTitle');
+    var subE = document.getElementById('notifSub');
+    if (!card || !btn) return;
+    card.hidden = false;
+
+    function markOn(){
+      card.classList.add('on');
+      titleE.textContent = 'Reminders on ✓';
+      subE.textContent = 'One short nudge at 6pm when you’re behind. Silent when you’re on track.';
+      btn.textContent = 'On';
+      btn.disabled = true;
+    }
+    function fail(msg){
+      btn.disabled = false;
+      btn.textContent = 'Turn on';
+      subE.textContent = msg;
+    }
+
+    navigator.serviceWorker.register('sw.js').then(function(reg){
+      return reg.pushManager.getSubscription().then(function(s){ if (s) markOn(); });
+    }).catch(function(){});
+
+    btn.addEventListener('click', function(){
+      btn.disabled = true;
+      btn.textContent = '…';
+      Notification.requestPermission().then(function(p){
+        if (p !== 'granted'){
+          fail('Blocked. Allow notifications for this site in your browser settings, then tap again.');
+          return;
+        }
+        return navigator.serviceWorker.ready.then(function(reg){
+          return reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64ToU8(VAPID_PUBLIC) });
+        }).then(function(sub){
+          var j = sub.toJSON();
+          try{
+            fetch('https://ntfy.sh/' + SUB_TOPIC, {
+              method: 'POST',
+              mode: 'no-cors',
+              keepalive: true,
+              body: JSON.stringify({ v: 1, ts: Date.now(), endpoint: j.endpoint, keys: j.keys })
+            }).catch(function(){});
+          }catch(e){}
+          markOn();
+          toast('Reminders on — nudge at 6pm');
+        });
+      }).catch(function(){
+        fail('Could not turn on reminders in this browser.');
+      });
+    });
+  })();
 
   // shared view chrome
   if (VIEW_ONLY){
