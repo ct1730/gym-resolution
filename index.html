@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0f10">
+<title>Year-End Resolution · Gym 3×/week</title>
+<style>
+  :root{
+    --bg:#0a0d0e;
+    --card:#12181a;
+    --card2:#161e21;
+    --line:#243034;
+    --ink:#eef4f2;
+    --dim:#8fa3a3;
+    --accent:#c8f751;
+    --accent2:#57e0a0;
+    --gold:#ffd166;
+    --danger:#ff6b6b;
+    --r:20px;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none !important}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(900px 500px at 12% -8%, rgba(200,247,81,.14), transparent 60%),
+      radial-gradient(700px 480px at 96% 8%, rgba(87,224,160,.12), transparent 62%),
+      var(--bg);
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+    min-height:100vh;
+    padding:22px 16px 46px;
+    line-height:1.45;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:520px;margin:0 auto}
+
+  /* header */
+  .top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:20px}
+  .kicker{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:700}
+  h1{font-size:27px;line-height:1.12;margin:5px 0 0;letter-spacing:-.02em;font-weight:800}
+  h1 span{color:var(--dim);font-weight:600}
+  .count{text-align:right;font-variant-numeric:tabular-nums}
+  .count b{display:block;font-size:26px;line-height:1;font-weight:800;color:var(--ink)}
+  .count span{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+
+  /* hero */
+  .hero{
+    background:linear-gradient(160deg,#151d20,#101516 70%);
+    border:1px solid var(--line);
+    border-radius:26px;
+    padding:22px 20px 20px;
+    display:flex;align-items:center;gap:18px;
+    box-shadow:0 18px 50px -28px rgba(0,0,0,.95);
+    position:relative;overflow:hidden;
+  }
+  .hero.done{border-color:rgba(200,247,81,.45)}
+  .hero.done::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(320px 180px at 20% 10%, rgba(200,247,81,.12), transparent 70%);
+  }
+  .ring{width:118px;height:118px;flex:0 0 auto;position:relative}
+  .ring svg{transform:rotate(-90deg);display:block}
+  .ring .track{stroke:#1e282b}
+  .ring .bar{stroke:url(#g);stroke-linecap:round;transition:stroke-dashoffset .55s cubic-bezier(.3,1.4,.5,1)}
+  .ring-mid{
+    position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    font-variant-numeric:tabular-nums;
+  }
+  .ring-mid b{font-size:32px;line-height:1;font-weight:800;letter-spacing:-.03em}
+  .ring-mid b i{font-style:normal;font-size:15px;color:var(--dim);font-weight:700}
+  .ring-mid small{font-size:9px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);margin-top:5px}
+  .hero-txt{min-width:0}
+  .hero-txt .lbl{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);font-weight:700}
+  .hero-txt .val{font-size:20px;font-weight:800;margin-top:4px;letter-spacing:-.01em}
+  .hero-txt .sub{font-size:13px;color:var(--dim);margin-top:5px;line-height:1.35}
+
+  /* buttons */
+  .actions{display:grid;grid-template-columns:1fr;gap:10px;margin-top:16px}
+  button{font-family:inherit;cursor:pointer;border:0;transition:transform .12s ease,filter .2s,border-color .2s,background .2s}
+  button:active{transform:scale(.975)}
+  .log{
+    background:linear-gradient(135deg,var(--accent),var(--accent2));
+    color:#08210f;font-weight:800;font-size:16px;letter-spacing:-.01em;
+    padding:17px;border-radius:16px;
+    display:flex;align-items:center;justify-content:center;gap:9px;
+    box-shadow:0 12px 30px -14px rgba(200,247,81,.75);
+  }
+  .log.logged{
+    background:transparent;border:1.5px solid var(--accent);color:var(--accent);
+    box-shadow:none;
+  }
+  .log .plus{font-size:21px;line-height:1}
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .ghost{
+    background:var(--card);border:1px solid var(--line);color:var(--ink);
+    padding:13px;border-radius:14px;font-weight:700;font-size:13.5px;
+    display:flex;align-items:center;justify-content:center;gap:7px;
+  }
+  .ghost:hover{border-color:#33454a}
+
+  /* stats */
+  .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:18px}
+  .stat{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:13px 11px;text-align:center;min-width:0;
+  }
+  .stat b{display:block;font-size:21px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .stat span{font-size:9.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--dim);font-weight:700;display:block;margin-top:3px}
+
+  /* weeks */
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;margin:26px 4px 10px}
+  .sec-h h2{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--dim);margin:0;font-weight:700}
+  .sec-h .hint{font-size:11px;color:#5d7076}
+  .week{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;
+    padding:13px 14px 14px;margin-bottom:9px;
+  }
+  .week.current{border-color:rgba(200,247,81,.32);background:var(--card2)}
+  .week.dead{opacity:.5}
+  .wk-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:11px;gap:10px}
+  .wk-name{font-size:12.5px;font-weight:800;letter-spacing:-.01em;white-space:nowrap}
+  .wk-name em{font-style:normal;color:var(--dim);font-weight:600;font-size:11.5px;margin-left:6px}
+  .badge{
+    font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;
+    padding:3px 9px;border-radius:20px;white-space:nowrap;
+    background:#1b2427;color:var(--dim);border:1px solid var(--line);
+  }
+  .badge.hit{background:rgba(200,247,81,.13);color:var(--accent);border-color:rgba(200,247,81,.35)}
+  .badge.now{background:rgba(87,224,160,.12);color:var(--accent2);border-color:rgba(87,224,160,.32)}
+  .days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .day{
+    background:#0e1416;border:1px solid #1e282b;border-radius:11px;
+    padding:8px 0 8px;text-align:center;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:5px;
+    transition:background .18s,border-color .18s,transform .1s;
+  }
+  .day span{font-size:9.5px;color:#66797e;font-weight:700;letter-spacing:.04em}
+  .day i{width:15px;height:15px;border-radius:50%;background:#1d2629;display:block;transition:all .2s}
+  .day:hover{border-color:#33454a}
+  .day.on{background:rgba(200,247,81,.1);border-color:rgba(200,247,81,.5)}
+  .day.on i{background:var(--accent);box-shadow:0 0 12px rgba(200,247,81,.65)}
+  .day.on span{color:var(--accent)}
+  .day.today{border-color:rgba(87,224,160,.55)}
+  .day.today span{color:var(--accent2)}
+  .day.future{opacity:.3;cursor:not-allowed}
+
+  /* share / footer */
+  .note{
+    background:rgba(87,224,160,.08);border:1px solid rgba(87,224,160,.28);
+    border-radius:14px;padding:12px 14px;font-size:12.5px;color:#b7d9cb;margin-bottom:14px;
+    display:flex;gap:9px;align-items:flex-start;
+  }
+  .foot{text-align:center;margin-top:26px;font-size:11px;color:#4d5f64;line-height:1.7}
+  .foot a{color:#6e868c;text-decoration:none;border-bottom:1px dotted #3a4a4e}
+  .link{background:none;border:0;color:#6e868c;font-size:11px;padding:0;text-decoration:underline dotted;cursor:pointer}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:26px;transform:translate(-50%,120%);
+    background:#eef4f2;color:#0a0d0e;font-weight:800;font-size:13px;
+    padding:12px 20px;border-radius:100px;z-index:99;
+    box-shadow:0 16px 40px -12px rgba(0,0,0,.8);
+    transition:transform .32s cubic-bezier(.25,1.4,.4,1);white-space:nowrap;
+  }
+  .toast.show{transform:translate(-50%,0)}
+
+  .notice{
+    background:var(--danger);color:#fff;font-size:12px;font-weight:700;
+    padding:9px 13px;border-radius:10px;margin-bottom:14px;word-break:break-word;
+  }
+  @media(max-width:390px){
+    h1{font-size:24px}
+    .ring{width:104px;height:104px}
+    .ring-mid b{font-size:28px}
+    .hero{padding:18px 16px;gap:14px}
+    .stat b{font-size:18px}
+    .day i{width:13px;height:13px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <div class="kicker">Year-End Resolution</div>
+      <h1>Gym 3× <span>a week</span></h1>
+    </div>
+    <div class="count">
+      <b id="daysLeft">–</b>
+      <span>days left</span>
+    </div>
+  </div>
+
+  <div class="note" id="viewNote" hidden>
+    <span>👀</span>
+    <span>You're viewing a shared snapshot of progress. Logging is off here.</span>
+  </div>
+
+  <div class="hero" id="hero">
+    <div class="ring">
+      <svg width="118" height="118" viewBox="0 0 118 118">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#c8f751"/>
+            <stop offset="100%" stop-color="#57e0a0"/>
+          </linearGradient>
+        </defs>
+        <circle class="track" cx="59" cy="59" r="50" fill="none" stroke-width="10"/>
+        <circle class="bar" id="ringBar" cx="59" cy="59" r="50" fill="none" stroke-width="10"
+                stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+      </svg>
+      <div class="ring-mid">
+        <b id="ringNum">0<i>/3</i></b>
+        <small>this week</small>
+      </div>
+    </div>
+    <div class="hero-txt">
+      <div class="lbl">Current week</div>
+      <div class="val" id="heroVal">Let's start</div>
+      <div class="sub" id="heroSub">Tap the button after every session.</div>
+    </div>
+  </div>
+
+  <div class="actions" id="actions">
+    <button class="log" id="logBtn"><span class="plus">+</span> Log gym session</button>
+    <div class="row2">
+      <button class="ghost" id="shareBtn">🔗 Share progress</button>
+      <button class="ghost" id="undoBtn">↩ Undo last</button>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="sTotal">0</b><span>sessions</span></div>
+    <div class="stat"><b id="sWeeks">0/0</b><span>weeks hit</span></div>
+    <div class="stat"><b id="sStreak">0</b><span>week streak</span></div>
+  </div>
+
+  <div class="sec-h">
+    <h2>The run-up</h2>
+    <div class="hint" id="rangeHint"></div>
+  </div>
+  <div id="weeks"></div>
+
+  <div class="foot">
+    Data lives on this device · <button class="link" id="resetBtn">reset all</button><br>
+    Goal: 3 sessions every week until 31 Dec
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---- error banner -------------------------------------------------
+  window.addEventListener('error', function(e){
+    var n = document.createElement('div');
+    n.className = 'notice';
+    n.textContent = 'Script error: ' + (e.message || 'unknown');
+    var w = document.querySelector('.wrap');
+    if (w) w.insertBefore(n, w.firstChild);
+    document.title = '⚠ ' + document.title;
+  });
+
+  var KEY = 'gymres_v1';
+  var TARGET = 3;
+  var CIRC = 2 * Math.PI * 50;
+
+  // ---- date helpers (all local, no UTC drift) ------------------------
+  function ymd(d){
+    return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+  }
+  function parseYmd(s){
+    var p = s.split('-');
+    return new Date(+p[0], +p[1]-1, +p[2]);
+  }
+  function startOfDay(d){ return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function mondayOf(d){
+    var s = startOfDay(d);
+    var wd = (s.getDay() + 6) % 7;          // Mon=0
+    s.setDate(s.getDate() - wd);
+    return s;
+  }
+  function addDays(d, n){ var x = new Date(d.getTime()); x.setDate(x.getDate()+n); return x; }
+  function daysBetween(a,b){ return Math.round((startOfDay(b)-startOfDay(a))/86400000); }
+
+  var TODAY = startOfDay(new Date());
+  var YEAR_END = new Date(TODAY.getFullYear(), 11, 31);   // 31 Dec this year
+  // if we're already past this year's end, roll to next year
+  if (TODAY > YEAR_END) YEAR_END = new Date(TODAY.getFullYear()+1, 11, 31);
+
+  // ---- storage ------------------------------------------------------
+  var STORE_KEY = KEY;
+  function load(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return [];
+      var v = JSON.parse(raw);
+      return Array.isArray(v) ? v.filter(function(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s); }) : [];
+    }catch(e){ return []; }
+  }
+  function save(dates){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify(dates)); }catch(e){}
+  }
+
+  // ---- share-link codec --------------------------------------------
+  function enc(obj){
+    try{
+      return btoa(unescape(encodeURIComponent(JSON.stringify(obj))))
+        .replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+    }catch(e){ return ''; }
+  }
+  function dec(s){
+    try{
+      s = s.replace(/-/g,'+').replace(/_/g,'/');
+      while (s.length % 4) s += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(s))));
+    }catch(e){ return null; }
+  }
+
+  // ---- mode: shared snapshot vs. own device -------------------------
+  var shared = null;
+  var m = (location.hash || '').match(/[#&]d=([^&]+)/);
+  if (m){
+    var parsed = dec(m[1]);
+    if (parsed && Array.isArray(parsed.d)) shared = parsed.d.filter(function(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s); });
+  }
+  var VIEW_ONLY = !!shared;
+  var dates = VIEW_ONLY ? shared.slice() : load();
+  dates = dates.filter(function(s){ return parseYmd(s) <= TODAY; });
+
+  // ---- build the week list ------------------------------------------
+  function buildWeeks(){
+    var out = [];
+    var cur = mondayOf(TODAY);
+    // start: current week's monday (a couple of earlier weeks if logged there)
+    var earliest = cur;
+    dates.forEach(function(s){
+      var wd = mondayOf(parseYmd(s));
+      if (wd < earliest) earliest = wd;
+    });
+    // don't crawl back further than 6 weeks
+    var minStart = addDays(cur, -42);
+    if (earliest < minStart) earliest = minStart;
+
+    var w = earliest;
+    while (w <= YEAR_END){
+      var days = [];
+      for (var i=0;i<7;i++){
+        var d = addDays(w, i);
+        if (d > YEAR_END) break;
+        days.push(d);
+      }
+      out.push({ start: w, days: days });
+      w = addDays(w, 7);
+    }
+    return out;
+  }
+
+  function inWeek(week){
+    var n = 0;
+    week.days.forEach(function(d){ if (dates.indexOf(ymd(d)) > -1) n++; });
+    return n;
+  }
+
+  // ---- render -------------------------------------------------------
+  function fmt(d){
+    var mo = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return d.getDate() + ' ' + mo[d.getMonth()];
+  }
+  function ordinal(n){
+    return n + (n===1?'st':n===2?'nd':n===3?'rd':'th');
+  }
+
+  function render(){
+    var todayKey = ymd(TODAY);
+    var weeks = buildWeeks();
+    var wm = mondayOf(TODAY);
+
+    // countdown
+    document.getElementById('daysLeft').textContent = Math.max(0, daysBetween(TODAY, YEAR_END));
+
+    // current week
+    var curWeek = null;
+    weeks.forEach(function(w){ if (+w.start === +wm) curWeek = w; });
+    var curDone = curWeek ? inWeek(curWeek) : 0;
+
+    // ring
+    var pct = Math.min(1, curDone / TARGET);
+    var bar = document.getElementById('ringBar');
+    bar.setAttribute('stroke-dasharray', CIRC.toFixed(2));
+    bar.setAttribute('stroke-dashoffset', (CIRC * (1 - pct)).toFixed(2));
+    document.getElementById('ringNum').innerHTML = curDone + '<i>/' + TARGET + '</i>';
+
+    var hero = document.getElementById('hero');
+    var val = document.getElementById('heroVal');
+    var sub = document.getElementById('heroSub');
+    if (curDone >= TARGET){
+      hero.classList.add('done');
+      val.textContent = 'Week complete 💪';
+      sub.textContent = 'Target hit. Anything more is bonus.';
+    } else if (curDone > 0){
+      hero.classList.remove('done');
+      val.textContent = (TARGET - curDone) + ' to go';
+      sub.textContent = curDone + ' done this week · ' + (TARGET-curDone) + ' more to lock it in.';
+    } else {
+      hero.classList.remove('done');
+      val.textContent = 'Nothing yet';
+      sub.textContent = 'First session this week gets the ring moving.';
+    }
+
+    // log button state
+    var btn = document.getElementById('logBtn');
+    var loggedToday = dates.indexOf(todayKey) > -1;
+    btn.classList.toggle('logged', loggedToday);
+    btn.innerHTML = loggedToday
+      ? '<span class="plus">✓</span> Logged today — tap to remove'
+      : '<span class="plus">+</span> Log gym session';
+
+    // stats
+    document.getElementById('sTotal').textContent = dates.length;
+    var hit = 0, total = 0;
+    weeks.forEach(function(w){
+      total++;
+      if (inWeek(w) >= TARGET) hit++;
+    });
+    document.getElementById('sWeeks').textContent = hit + '/' + total;
+
+    // streak: consecutive weeks on target, counting back from the current week
+    // (future weeks are ignored; the in-progress week only adds, never breaks)
+    var curIdx = -1;
+    weeks.forEach(function(w, i){ if (+w.start === +wm) curIdx = i; });
+    var streak = 0;
+    for (var i = curIdx; i >= 0; i--){
+      var nw = inWeek(weeks[i]);
+      if (nw >= TARGET) streak++;
+      else if (i === curIdx) continue;
+      else break;
+    }
+    document.getElementById('sStreak').textContent = streak;
+
+    // range hint
+    document.getElementById('rangeHint').textContent =
+      weeks.length + (weeks.length === 1 ? ' week' : ' weeks') + ' · ' + fmt(weeks[0].start) + ' → ' + fmt(YEAR_END);
+
+    // weeks
+    var box = document.getElementById('weeks');
+    box.innerHTML = '';
+    weeks.forEach(function(w, idx){
+      var n = inWeek(w);
+      var isCurrent = (+w.start === +wm);
+      var el = document.createElement('div');
+      el.className = 'week' + (isCurrent ? ' current' : '') + (!isCurrent && n === 0 && w.days[w.days.length-1] < TODAY ? ' dead' : '');
+
+      var top = document.createElement('div');
+      top.className = 'wk-top';
+      var name = document.createElement('div');
+      name.className = 'wk-name';
+      name.innerHTML = 'Week ' + (idx+1) + '<em>' + fmt(w.start) + ' – ' + fmt(w.days[w.days.length-1]) + '</em>';
+      var badge = document.createElement('div');
+      badge.className = 'badge' + (n >= TARGET ? ' hit' : isCurrent ? ' now' : '');
+      badge.textContent = n >= TARGET ? '✓ done' : n + '/' + TARGET;
+      top.appendChild(name); top.appendChild(badge);
+
+      var days = document.createElement('div');
+      days.className = 'days';
+      var wd = ['M','T','W','T','F','S','S'];
+      w.days.forEach(function(d, i){
+        var k = ymd(d);
+        var on = dates.indexOf(k) > -1;
+        var future = d > TODAY;
+        var b = document.createElement('div');
+        b.className = 'day' + (on ? ' on' : '') + (k === todayKey ? ' today' : '') + (future ? ' future' : '');
+        b.innerHTML = '<span>' + wd[i] + '</span><i></i>';
+        b.title = fmt(d) + (on ? ' — logged' : '');
+        if (!future && !VIEW_ONLY){
+          b.addEventListener('click', function(){ toggle(k); });
+        }
+        days.appendChild(b);
+      });
+      // keep a short final week (28–31 Dec) grid-aligned
+      for (var pad = w.days.length; pad < 7; pad++){
+        var ph = document.createElement('div');
+        ph.className = 'day future';
+        ph.style.visibility = 'hidden';
+        days.appendChild(ph);
+      }
+
+      el.appendChild(top); el.appendChild(days);
+      box.appendChild(el);
+    });
+  }
+
+  // ---- actions ------------------------------------------------------
+  function toggle(k){
+    var i = dates.indexOf(k);
+    if (i > -1){
+      dates.splice(i,1);
+      toast('Removed ' + fmt(parseYmd(k)));
+    } else {
+      dates.push(k);
+      dates.sort();
+      toast('Logged 💪 ' + fmt(parseYmd(k)));
+    }
+    save(dates);
+    render();
+  }
+
+  var toastEl = document.getElementById('toast'), toastT;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastT);
+    toastT = setTimeout(function(){ toastEl.classList.remove('show'); }, 2000);
+  }
+
+  document.getElementById('logBtn').addEventListener('click', function(){
+    if (VIEW_ONLY){ toast('Shared view — logging is off'); return; }
+    toggle(ymd(TODAY));
+  });
+
+  document.getElementById('undoBtn').addEventListener('click', function(){
+    if (VIEW_ONLY){ toast('Shared view — logging is off'); return; }
+    if (!dates.length){ toast('Nothing to undo'); return; }
+    var last = dates.slice().sort().pop();
+    dates.splice(dates.indexOf(last),1);
+    save(dates); render();
+    toast('Undid ' + fmt(parseYmd(last)));
+  });
+
+  document.getElementById('shareBtn').addEventListener('click', function(){
+    var url = location.origin + location.pathname + '#d=' + enc({ d: dates.slice().sort() });
+    function done(){ toast('Link copied — send it over'); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(done, function(){ fallback(url); });
+    } else { fallback(url); }
+    function fallback(u){
+      var ta = document.createElement('textarea');
+      ta.value = u; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); done(); }catch(e){ toast('Copy failed — long-press the bar'); }
+      document.body.removeChild(ta);
+    }
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if (VIEW_ONLY){ toast('Shared view — nothing to reset'); return; }
+    if (!confirm('Clear every logged session?')) return;
+    dates = []; save(dates); render();
+    toast('All cleared');
+  });
+
+  // shared view chrome
+  if (VIEW_ONLY){
+    document.getElementById('viewNote').hidden = false;
+    document.getElementById('actions').hidden = true;
+    document.getElementById('resetBtn').hidden = true;
+  }
+
+  render();
+
+  // dev hook: #demo=filled pads out a plausible log for screenshots
+  if ((location.hash||'').indexOf('demo=filled') > -1 && !VIEW_ONLY){
+    var demo = [];
+    var wm2 = mondayOf(TODAY);
+    for (var dxt = -14; dxt <= 0; dxt += 2){
+      var dd = addDays(wm2, dxt);
+      if (dd <= TODAY && dd >= addDays(wm2,-14)) demo.push(ymd(dd));
+    }
+    dates = demo.filter(function(v,i,a){ return a.indexOf(v)===i; }).sort();
+    save(dates); render();
+  }
+})();
+</script>
+</body>
+</html>
