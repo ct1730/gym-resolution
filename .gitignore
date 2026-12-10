@@ -1,3 +1,5 @@
 preview_*.png
 *.png
 .DS_Store
+state.json
+__pycache__/

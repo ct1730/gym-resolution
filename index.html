@@ -305,6 +305,39 @@
   }
   function save(dates){
     try{ localStorage.setItem(STORE_KEY, JSON.stringify(dates)); }catch(e){}
+    sync(dates);
+  }
+
+  // ---- one-way sync: lets the reminder job on the PC see the log -----
+  // Fire-and-forget POST of the full log to a random, unguessable topic.
+  // Nothing reads back from here — the site stays the source of truth.
+  var SYNC_TOPIC = 'gymres-txms7r7vromw2r2qg84v';
+  var syncTimer = null, syncPending = null;
+
+  // trailing debounce: bursts collapse into one send, but the LAST state
+  // always goes out (a leading-edge throttle silently drops it).
+  function sync(list){
+    if (VIEW_ONLY) return;                                    // shared snapshots never publish
+    if ((location.hash || '').indexOf('demo=') > -1) return;   // demo fixtures never publish
+    if (list) syncPending = list;
+    if (syncTimer) return;
+    syncTimer = setTimeout(function(){
+      syncTimer = null;
+      var payload = (syncPending || []).slice().sort();
+      syncPending = null;
+      _post(payload);
+    }, 800);
+  }
+
+  function _post(payload){
+    try{
+      fetch('https://ntfy.sh/' + SYNC_TOPIC, {
+        method: 'POST',
+        mode: 'no-cors',
+        keepalive: true,
+        body: JSON.stringify({ v: 1, ts: Date.now(), d: payload })
+      }).catch(function(){});
+    }catch(e){}
   }
 
   // ---- share-link codec --------------------------------------------
@@ -562,6 +595,7 @@
   }
 
   render();
+  sync(dates);   // also refresh the reminder job's view on a plain page visit
 
   // dev hook: #demo=filled pads out a plausible log for screenshots
   if ((location.hash||'').indexOf('demo=filled') > -1 && !VIEW_ONLY){

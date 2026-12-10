@@ -19,6 +19,29 @@ The normal view stores the log in `localStorage` on the device that logs it. The
 is no server, so nothing syncs across devices automatically — use the share link to
 show someone else your progress.
 
+## Reminders (how the page reaches the PC)
+
+The page is static, so it pushes a copy of the log to a private `ntfy.sh` topic on
+every change (debounced 800 ms, `POST https://ntfy.sh/<topic>`, body
+`{"v":1,"ts":<epoch ms>,"d":[<ISO dates>]}`).
+
+Guards: shared-snapshot mode (`#d=`) and the demo fixture (`#demo=filled`) never
+publish — only a real, own-device view does.
+
+`reminder.py` reads the newest snapshot, caches it in `state.json`, and prints one
+short reminder block. It is wired to a Hermes cron job (`no_agent`, so stdout is
+delivered verbatim with no model in the loop):
+
+- non-empty stdout → delivered to the phone
+- empty stdout → nothing sent, so a finished week is announced exactly once
+- always exits 0, so a broken fetch degrades to a "sync is stale" line, not silence
+
+Run it by hand:
+
+```bash
+python reminder.py
+```
+
 ## Dev hooks (for screenshots / QA only)
 
 - `#demo=filled` — seeds a plausible sample log so the populated states can be captured.
